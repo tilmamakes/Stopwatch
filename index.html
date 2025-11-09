@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimal Stopwatch</title>
+  <style>
+    body {
+      background-color: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      font-family: 'Digital-7', monospace;
+      user-select: none;
+    }
+
+    @font-face {
+      font-family: 'Digital-7';
+      src: url('https://fonts.cdnfonts.com/s/14036/Digital7Mono-yz9Jx.ttf') format('truetype');
+    }
+
+    .time {
+      font-size: 12vw;
+      letter-spacing: 5px;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    img.icon {
+      width: 48px;
+      height: 48px;
+      filter: invert(1);
+    }
+
+    .blink {
+      animation: blink 1s step-start infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="time" id="display"><span id="hours">00</span><span id="colon1">:</span><span id="minutes">00</span><span id="colon2">:</span><span id="seconds">00</span></div>
+  <div class="controls">
+    <button id="startStop"><img class="icon" src="https://static.thenounproject.com/png/5540523-200.png" alt="Start/Pause"></button>
+    <button id="reset"><img class="icon" src="https://static.thenounproject.com/png/4407341-200.png" alt="Reset"></button>
+    <button id="fullscreen">⛶</button>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const colon1 = document.getElementById('colon1');
+    const colon2 = document.getElementById('colon2');
+
+    function updateTime() {
+      const currentTime = Date.now();
+      const diff = elapsedTime + (currentTime - startTime);
+      const hours = Math.floor(diff / 3600000);
+      const minutes = Math.floor((diff % 3600000) / 60000);
+      const seconds = Math.floor((diff % 60000) / 1000);
+
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minutesEl.textContent = String(minutes).padStart(2, '0');
+      secondsEl.textContent = String(seconds).padStart(2, '0');
+    }
+
+    function startStop() {
+      if (!running) {
+        running = true;
+        startTime = Date.now();
+        timerInterval = setInterval(updateTime, 1000);
+        blinkColons(true);
+      } else {
+        running = false;
+        elapsedTime += Date.now() - startTime;
+        clearInterval(timerInterval);
+        blinkColons(false);
+      }
+    }
+
+    function reset() {
+      clearInterval(timerInterval);
+      running = false;
+      elapsedTime = 0;
+      startTime = 0;
+      hoursEl.textContent = '00';
+      minutesEl.textContent = '00';
+      secondsEl.textContent = '00';
+      blinkColons(false);
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    function blinkColons(state) {
+      if (state) {
+        colon1.classList.add('blink');
+        colon2.classList.add('blink');
+      } else {
+        colon1.classList.remove('blink');
+        colon2.classList.remove('blink');
+      }
+    }
+
+    document.getElementById('startStop').addEventListener('click', startStop);
+    document.getElementById('reset').addEventListener('click', reset);
+    document.getElementById('fullscreen').addEventListener('click', toggleFullScreen);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        startStop();
+      } else if (e.key.toLowerCase() === 'r') {
+        reset();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullScreen();
+      }
+    });
+  </script>
+</body>
+</html>
